@@ -21,7 +21,7 @@ const Services = ({ intro, items }: ServicesProps) => {
           subtitle={intro.description ?? undefined}
         />
 
-        <div className='grid gap-[18px] sm:grid-cols-2 lg:grid-cols-4'>
+        <div className='grid gap-[18px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
           {items.map((item) => (
             <Link
               key={item.id}

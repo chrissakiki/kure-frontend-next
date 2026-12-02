@@ -31,7 +31,7 @@ const Tiers = ({ intro, items }: TiersProps) => {
             subtitle={intro.description ?? undefined}
           />
 
-          <div className='grid gap-[22px] md:grid-cols-3'>
+          <div className='grid gap-[22px] grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
             {items.map((tier) => {
               const featured = Boolean(tier.badge);
               const cta = toCta(tier.ctaLabel, tier.ctaHref);

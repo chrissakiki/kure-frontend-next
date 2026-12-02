@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { cn } from '../utils/cn';
 import PageHero from '../components/PageHero';
 import PageFinalCta from '../components/PageFinalCta';
@@ -10,6 +9,7 @@ import SectionHeader from '../components/UI/SectionHeader';
 import Modal from '../components/UI/Modal';
 import Booking from '../components/Booking';
 import BrandMark from '../components/BrandMark';
+import RevealImage from '../components/RevealImage';
 import { toCta } from '../api/cta';
 import type { ServicesPageData } from '../api/types';
 
@@ -73,79 +73,109 @@ const ServicesPrices = ({ data }: { data: ServicesPageData }) => {
                 subtitleClassName='mb-12'
               />
 
-              <div className='grid gap-8 lg:grid-cols-[1.4fr_1fr]'>
-                <div className='space-y-0'>
-                  {cat.services.map((item) => (
-                    <div
-                      key={item.id}
-                      className='border-b border-black/[0.06] py-5'
+              <div
+                className={cn(
+                  'grid gap-[18px]',
+                  cat.services.length === 1 && 'mx-auto max-w-md',
+                  cat.services.length === 2 &&
+                    'mx-auto max-w-3xl sm:grid-cols-2',
+                  cat.services.length >= 3 && 'sm:grid-cols-2 lg:grid-cols-3'
+                )}
+              >
+                {cat.services.map((item, sIdx) => (
+                  <article
+                    key={item.id}
+                    className='group relative overflow-hidden rounded shadow-[0_10px_30px_-15px_rgba(16,16,16,0.45)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_20px_40px_-15px_rgba(16,16,16,0.55)]'
+                  >
+                    <RevealImage
+                      src={item.imageUrl ?? ''}
+                      alt={item.name}
+                      className='h-[320px] lg:h-[480px] bg-theme-ink'
+                      imgClassName='h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105'
                     >
-                      <div className='flex flex-wrap items-center gap-2'>
-                        <h4 className='text-xl font-medium text-theme-primary'>
-                          {item.name}
-                        </h4>
-                        {item.badge && (
-                          <span className='bg-brand/15 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.08em] text-brand'>
-                            {item.badge}
+                      <div className='absolute inset-0 bg-black/20' aria-hidden />
+                      <div
+                        className='absolute inset-0 bg-gradient-to-b from-transparent via-[#101010]/40 to-[#101010]/90'
+                        aria-hidden
+                      />
+                      <div
+                        className='absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-brand/20 to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-100'
+                        aria-hidden
+                      />
+                      <div className='absolute inset-0 flex flex-col justify-end p-7 text-white'>
+                        <div className='mb-3 flex items-center gap-3'>
+                          
+                          <span className='text-[11px] font-medium tracking-[0.22em] text-brand'>
+                            {String(sIdx + 1).padStart(2, '0')}
                           </span>
-                        )}
+                 
+                        </div>
+                        <span
+                          className='mb-3 block h-px w-10 bg-brand transition-all duration-500 group-hover:w-20'
+                          aria-hidden
+                        />
+                                            {item.badge && (
+                            <span className='w-fit bg-brand/90 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.08em] text-white mb-3'>
+                              {item.badge}
+                            </span>
+                          )}
+                        <h3 className='mb-2 text-[22px] font-medium leading-[1.1] text-white md:text-[24px]'>
+                          {item.name}
+                        </h3>
+                        <p className='text-[13px] leading-snug text-white/85'>
+                          {item.description}
+                        </p>
                       </div>
-                      <p className='mt-1.5 text-[14px] leading-relaxed text-theme-secondary'>
-                        {item.description}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+                    </RevealImage>
+                  </article>
+                ))}
+              </div>
 
-                <div className='h-fit rounded border border-brand/15 bg-white p-7'>
-                  {cat.prices.map((row) => (
-                    <div
-                      key={row.id}
-                      className='flex items-center justify-between border-b border-black/[0.06] py-3.5'
-                    >
-                      <span className='text-[14px] text-theme-secondary'>
-                        {row.label}
-                        {row.description ? ` · ${row.description}` : ''}
-                      </span>
-                      <span className='text-[22px] font-medium text-theme-primary'>
-                        {row.priceTo != null
-                          ? `${symbol}${row.price} / ${symbol}${row.priceTo}`
-                          : `${symbol}${row.price}`}
-                      </span>
-                    </div>
-                  ))}
-                  {cat.note && (
-                    <p className='mt-4 text-[12px] leading-relaxed text-theme-secondary'>
-                      {cat.note}
-                    </p>
-                  )}
-                  {cat.addons.map((addon) => (
-                    <p
-                      key={addon.id}
-                      className='mt-3 text-[13px] leading-relaxed text-theme-primary'
-                    >
-                      <strong>{addon.name}</strong>
-                      {addon.description ? ` — ${addon.description}` : ''}{' '}
-                      <span className='text-brand'>
-                        +{symbol}
-                        {addon.price}
-                      </span>
-                    </p>
-                  ))}
-                  <button
-                    type='button'
-                    onClick={() => setShowModal(true)}
-                    className='mt-6 w-full bg-brand py-3 text-center text-xs font-medium uppercase tracking-[0.08em] text-white transition-colors hover:bg-brand-hover'
+              <div className='mx-auto mt-10 max-w-[800px] rounded border border-brand/15 bg-white p-7'>
+                <h3 className='mb-2 text-[22px] font-medium text-theme-primary'>
+                  Pricing &amp; packages
+                </h3>
+                {cat.prices.map((row) => (
+                  <div
+                    key={row.id}
+                    className='flex items-center justify-between gap-4 border-b border-black/[0.06] py-3.5'
                   >
-                    Book This Category →
-                  </button>
-                  <Link
-                    href={`/rituals/${cat.slug}`}
-                    className='mt-3 block w-full border border-[#101010] py-3 text-center text-xs font-medium uppercase tracking-[0.08em] text-[#101010] transition-colors hover:bg-theme-ink hover:text-white'
+                    <span className='text-[14px] text-theme-secondary'>
+                      {row.label}
+                      {row.description ? ` · ${row.description}` : ''}
+                    </span>
+                    <span className='shrink-0 text-[22px] font-medium text-theme-primary'>
+                      {row.priceTo != null
+                        ? `${symbol}${row.price} / ${symbol}${row.priceTo}`
+                        : `${symbol}${row.price}`}
+                    </span>
+                  </div>
+                ))}
+                {cat.note && (
+                  <p className='mt-4 text-[12px] leading-relaxed text-theme-secondary'>
+                    {cat.note}
+                  </p>
+                )}
+                {cat.addons.map((addon) => (
+                  <p
+                    key={addon.id}
+                    className='mt-3 text-[13px] leading-relaxed text-theme-primary'
                   >
-                    View Details →
-                  </Link>
-                </div>
+                    <strong>{addon.name}</strong>
+                    {addon.description ? ` — ${addon.description}` : ''}{' '}
+                    <span className='text-brand'>
+                      +{symbol}
+                      {addon.price}
+                    </span>
+                  </p>
+                ))}
+                <button
+                  type='button'
+                  onClick={() => setShowModal(true)}
+                  className='mt-6 w-full bg-brand py-3 text-center text-xs font-medium uppercase tracking-[0.08em] text-white transition-colors hover:bg-brand-hover'
+                >
+                  Book This Category →
+                </button>
               </div>
             </Container>
           </section>
