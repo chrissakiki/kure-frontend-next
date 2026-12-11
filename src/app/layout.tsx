@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Montserrat } from "next/font/google";
 import Script from "next/script";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import Layout from "@/components/Layout/Layout";
 import AppProvider from "@/context/AppProvider";
 import { BookingOptionsProvider } from "@/context/BookingOptionsProvider";
@@ -67,14 +68,10 @@ export default async function RootLayout({
   return (
     <html lang="en" className={`${montserrat.variable} h-full`}>
       <body className={`${montserrat.className} min-h-full bg-white text-theme-primary`}>
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=AW-10967168531"
-          strategy="afterInteractive"
-        />
-        <Script id="gtag-init" strategy="afterInteractive">
+        {/* Existing Google Ads tag, configured on the same gtag.js loaded by <GoogleAnalytics /> */}
+        <Script id="gtag-config-legacy-ads" strategy="afterInteractive">
           {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
 gtag('config', 'AW-10967168531');`}
         </Script>
         <script
@@ -87,6 +84,7 @@ gtag('config', 'AW-10967168531');`}
           </BookingOptionsProvider>
         </AppProvider>
       </body>
+      <GoogleAnalytics gaId="AW-18604955876" />
     </html>
   );
 }
